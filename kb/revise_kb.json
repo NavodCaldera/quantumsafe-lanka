@@ -1,0 +1,48 @@
+{
+  "_comment": "PROPOSE-AND-REVISE knowledge (SALT, Marcus & McDermott 1989; Design Advisor accept/reject). The rule-based advice PROPOSES the most suitable migration strategy. The design is then VERIFIED against global design constraints (when their conditions hold) and against the constraints the user gives when REJECTING a proposal. A violation is FIXED by proposing the next candidate. If no candidate satisfies every constraint, the lowest-priority soft constraint is relaxed (and reported). '$rejected' means: compare with the strategy the user just rejected.",
+  "properties": {
+    "cost": "Relative cost (0 none, 1 low, 2 medium, 3 high)",
+    "speed": "How soon traffic is protected (1 within a year, 2 one to two years, 3 vendor or programme timeline, 4 not protected)",
+    "vendor_dependent": "Depends on the vendor's roadmap",
+    "coverage": "What gets protected (full / network / none)",
+    "interop_risk": "Partners or clients may fail to connect"
+  },
+  "strategy_properties": {
+    "HYBRID":     {"cost": 2, "speed": 2, "vendor_dependent": false, "coverage": "full",    "interop_risk": false},
+    "GATEWAY":    {"cost": 1, "speed": 1, "vendor_dependent": false, "coverage": "network", "interop_risk": false},
+    "VENDOR_LED": {"cost": 1, "speed": 3, "vendor_dependent": true,  "coverage": "full",    "interop_risk": false},
+    "FULL_PQC":   {"cost": 3, "speed": 3, "vendor_dependent": false, "coverage": "full",    "interop_risk": true},
+    "MONITOR":    {"cost": 0, "speed": 4, "vendor_dependent": false, "coverage": "none",    "interop_risk": false}
+  },
+  "design_constraints": [
+    {"id": "DC1", "name": "Mosca deadline", "priority": 3,
+     "when": [{"finding": "MOSCA", "min_cf": 0.5}],
+     "require": {"prop": "speed", "op": "<=", "value": 2},
+     "because": "x + y > z: protection has to start within about two years, so slow paths miss the deadline."},
+    {"id": "DC2", "name": "Signatures must be protected", "priority": 2,
+     "when": [{"finding": "SIGFORGE", "min_cf": 0.5}],
+     "require": {"prop": "coverage", "op": "==", "value": "full"},
+     "because": "A gateway only protects traffic; long-lived signatures would stay forgeable."},
+    {"id": "DC3", "name": "Budget ceiling", "priority": 1,
+     "when": [{"attr": "budget", "in": ["low"]}],
+     "require": {"prop": "cost", "op": "<=", "value": 1},
+     "because": "A low budget cannot fund a medium or high cost programme."},
+    {"id": "DC4", "name": "Something must be protected", "priority": 4,
+     "when": [{"risk": ["critical", "high"]}],
+     "require": {"prop": "coverage", "op": "!=", "value": "none"},
+     "because": "At HIGH or CRITICAL risk, doing nothing is not an acceptable design."}
+  ],
+  "revise_reasons": {
+    "need_full":    {"label": "Stored data and signatures must be protected too, not just traffic",
+                     "require": {"prop": "coverage", "op": "==", "value": "full"}},
+    "vendor_wont":  {"label": "Our vendor will not change the product in time",
+                     "require": {"prop": "vendor_dependent", "op": "==", "value": false}},
+    "interop":      {"label": "Our partners and clients cannot handle PQC-only connections yet",
+                     "require": {"prop": "interop_risk", "op": "==", "value": false}},
+    "too_slow":     {"label": "We need protection sooner",
+                     "require": {"prop": "speed", "op": "<", "value": "$rejected"}},
+    "too_costly":   {"label": "Too expensive for our budget",
+                     "require": {"prop": "cost", "op": "<", "value": "$rejected"}},
+    "other":        {"label": "Other reason (exclude only this strategy)", "require": null}
+  }
+}

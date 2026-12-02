@@ -1,0 +1,61 @@
+{
+  "_comment": "Local test personas (validation cases agreed with the 'expert'). expected = what the expert would conclude. Values marked 'unknown' are answered with 'I don't know'.",
+  "cases": [
+    {
+      "id": "bank",
+      "title": "Licensed commercial bank: internet banking portal",
+      "story": "A Colombo-based bank runs a vendor-supplied internet banking platform. Customer financial records are kept for 10+ years.",
+      "answers": {"sector": "banking_finance", "system_type": "public_web_app", "data_sensitivity": "high", "secrecy_years": "10_25",
+                  "internet_exposed": "yes", "public_key_algo": "rsa_2048", "symmetric_algo": "aes_128", "hash_algo": "sha256",
+                  "long_lived_signatures": "no", "migration_years": "3_5", "vendor_controlled": "yes", "crypto_inventory": "partial",
+                  "crypto_agility": "no", "budget": "medium"},
+      "expected": {"primary_risk": "critical", "findings": ["HNDL", "MOSCA", "AGILITY_GAP", "GROVER"],
+                   "recommend": ["REC_HYBRID_TLS", "REC_REG_BANK", "REC_VENDOR"], "best_strategy": "GATEWAY"}
+    },
+    {
+      "id": "land",
+      "title": "Land Registry: digitised deeds archive",
+      "story": "Digitally signed land deeds must remain verifiable for generations. The system is internal and runs on old government infrastructure.",
+      "answers": {"sector": "government", "system_type": "records_archive", "data_sensitivity": "high", "secrecy_years": "gt25",
+                  "internet_exposed": "no", "public_key_algo": "rsa_2048", "symmetric_algo": "aes_256", "hash_algo": "sha256",
+                  "long_lived_signatures": "yes", "migration_years": "gt5", "vendor_controlled": "partly", "crypto_inventory": "no",
+                  "crypto_agility": "no", "budget": "low"},
+      "expected": {"primary_risk": "critical", "findings": ["SIGFORGE", "MOSCA", "AGILITY_GAP", "HNDL"],
+                   "recommend": ["REC_PQC_SIG", "REC_INVENTORY", "REC_REENCRYPT_ARCHIVE"], "best_strategy": "HYBRID"}
+    },
+    {
+      "id": "hospital",
+      "title": "Private hospital: patient records (IT officer unsure of details)",
+      "story": "A hospital IT officer knows the business context but not the technical crypto details, so several answers are 'I don't know'.",
+      "answers": {"sector": "healthcare", "system_type": "internal_db", "data_sensitivity": "high", "secrecy_years": "gt25",
+                  "internet_exposed": "unknown", "public_key_algo": "unknown", "symmetric_algo": "unknown", "hash_algo": "unknown",
+                  "long_lived_signatures": "no", "migration_years": "unknown", "vendor_controlled": "yes", "crypto_inventory": "unknown",
+                  "crypto_agility": "unknown", "budget": "low"},
+      "expected": {"primary_risk": "medium", "alternative_risks": ["high", "critical"],
+                   "findings": ["HNDL", "MOSCA", "AGILITY_GAP"],
+                   "recommend": ["REC_INVENTORY", "REC_HYBRID_TLS"], "best_strategy": "GATEWAY",
+                   "note": "Assumptions lower the certainty, so HIGH/CRITICAL appear only as alternatives. Answering the unknowns sharpens the diagnosis."}
+    },
+    {
+      "id": "sme",
+      "title": "Colombo SME e-commerce shop",
+      "story": "A small online shop on a modern managed platform. Order data is only kept briefly.",
+      "answers": {"sector": "retail_sme", "system_type": "public_web_app", "data_sensitivity": "medium", "secrecy_years": "lt2",
+                  "internet_exposed": "yes", "public_key_algo": "ecc", "symmetric_algo": "aes_256", "hash_algo": "sha256",
+                  "long_lived_signatures": "no", "migration_years": "lt1", "vendor_controlled": "no", "crypto_inventory": "yes",
+                  "crypto_agility": "yes", "budget": "low"},
+      "expected": {"primary_risk": "low", "findings": [], "recommend": ["REC_MONITOR"], "best_strategy": "MONITOR"}
+    },
+    {
+      "id": "legacy",
+      "title": "University legacy student system (RSA-1024, 3DES, SHA-1)",
+      "story": "An old in-house student records system that was never upgraded.",
+      "answers": {"sector": "education", "system_type": "internal_db", "data_sensitivity": "high", "secrecy_years": "2_10",
+                  "internet_exposed": "yes", "public_key_algo": "rsa_1024_or_less", "symmetric_algo": "des_3des", "hash_algo": "sha1_md5",
+                  "long_lived_signatures": "no", "migration_years": "1_3", "vendor_controlled": "no", "crypto_inventory": "no",
+                  "crypto_agility": "no", "budget": "low"},
+      "expected": {"primary_risk": "critical", "findings": ["CLASSICAL", "HNDL", "AGILITY_GAP"],
+                   "recommend": ["REC_CLASSICAL_FIX"], "first_recommendation": "REC_CLASSICAL_FIX", "best_strategy": "HYBRID"}
+    }
+  ]
+}

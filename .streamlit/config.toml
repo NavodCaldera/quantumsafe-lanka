@@ -1,0 +1,20 @@
+[client]
+toolbarMode = "minimal"   # hides the "Deploy" button and developer menu
+
+[theme]
+base = "light"
+primaryColor = "#1D4ED8"
+backgroundColor = "#F5F7FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F172A"
+font = "sans-serif"
+baseRadius = "0.6rem"
+borderColor = "#E2E8F0"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#0B1F3A"
+secondaryBackgroundColor = "#13294B"
+textColor = "#E2E8F0"
+borderColor = "#1E3A66"
+primaryColor = "#60A5FA"

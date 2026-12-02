@@ -1,0 +1,8 @@
+# Experta 1.9.4 pins frozendict==1.2 / schema==0.6.7, which break on Python >= 3.10.
+# Install experta WITHOUT its pins, then the modern versions below (tested on Python 3.12):
+#   pip install experta==1.9.4 --no-deps
+#   pip install -r requirements.txt
+frozendict>=2.4
+schema>=0.7
+streamlit>=1.40
+pytest>=8

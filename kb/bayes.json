@@ -1,0 +1,33 @@
+{
+  "_comment": "Bayes' theorem view (lecture: conditional probability and Bayes, P(D|S) = P(S|D) P(D) / P(S)). For a few hypotheses we store a prior P(H) and, for each piece of evidence, P(e|H) and P(e|not H). The ES updates the probability one piece of evidence at a time (naive Bayes: evidence assumed independent given H). If the evidence is absent we use 1 - P(e|H) and 1 - P(e|not H). ALL NUMBERS ARE ILLUSTRATIVE ASSUMPTIONS for comparison with the MYCIN CFs. We have no Sri Lankan survey data to estimate real joint probabilities, which is exactly why the main reasoning uses certainty factors.",
+  "hypotheses": {
+    "HNDL": {
+      "prior": 0.30,
+      "prior_note": "Assume about 30% of assessed systems carry harvest-now-decrypt-later exposure.",
+      "evidence": [
+        {"attr": "internet_exposed", "values": ["yes"], "label": "internet-exposed", "p_e_h": 0.85, "p_e_not_h": 0.45},
+        {"attr": "data_sensitivity", "values": ["high"], "label": "highly sensitive data", "p_e_h": 0.80, "p_e_not_h": 0.30},
+        {"attr": "secrecy_years", "values": ["10_25", "gt25"], "label": "secret for 10+ years", "p_e_h": 0.75, "p_e_not_h": 0.20},
+        {"attr": "public_key_algo", "values": ["pqc_hybrid"], "label": "already uses hybrid PQC", "p_e_h": 0.01, "p_e_not_h": 0.10}
+      ]
+    },
+    "SIGFORGE": {
+      "prior": 0.20,
+      "prior_note": "Assume about 20% of assessed systems rely on long-lived signatures.",
+      "evidence": [
+        {"attr": "long_lived_signatures", "values": ["yes"], "label": "signatures must stay valid for years", "p_e_h": 0.85, "p_e_not_h": 0.15},
+        {"attr": "system_type", "values": ["pki_signing", "records_archive", "iot_embedded"], "label": "signing / archive / IoT system", "p_e_h": 0.70, "p_e_not_h": 0.20},
+        {"attr": "public_key_algo", "values": ["pqc_hybrid"], "label": "already uses hybrid PQC", "p_e_h": 0.02, "p_e_not_h": 0.10}
+      ]
+    },
+    "CLASSICAL": {
+      "prior": 0.25,
+      "prior_note": "Assume about 25% of Sri Lankan systems still run some classically broken crypto.",
+      "evidence": [
+        {"attr": "public_key_algo", "values": ["rsa_1024_or_less"], "label": "RSA-1024 or weaker", "p_e_h": 0.40, "p_e_not_h": 0.02},
+        {"attr": "symmetric_algo", "values": ["des_3des"], "label": "DES / 3DES", "p_e_h": 0.35, "p_e_not_h": 0.03},
+        {"attr": "hash_algo", "values": ["sha1_md5"], "label": "SHA-1 / MD5", "p_e_h": 0.40, "p_e_not_h": 0.05}
+      ]
+    }
+  }
+}

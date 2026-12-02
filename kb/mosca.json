@@ -1,0 +1,7 @@
+{
+  "_comment": "Mosca's theorem: if x (years data must stay secret) + y (years to migrate) > z (years until a cryptographically relevant quantum computer), the data is exposed. Category mid-points convert answers to years. The CRQC arrival curve is an ILLUSTRATIVE ASSUMPTION (cumulative probability that a CRQC exists within t years), loosely in the spirit of published expert surveys. Adjust it as estimates change; it is knowledge, not code.",
+  "secrecy_years_midpoint": {"lt2": 1, "2_10": 6, "10_25": 17, "gt25": 30},
+  "migration_years_midpoint": {"lt1": 0.5, "1_3": 2, "3_5": 4, "gt5": 7},
+  "crqc_cumulative_probability": [[0, 0.0], [5, 0.05], [10, 0.3], [15, 0.55], [20, 0.7], [30, 0.85], [50, 0.95]],
+  "z_scenarios": {"pessimistic": 8, "moderate": 12, "optimistic": 20}
+}

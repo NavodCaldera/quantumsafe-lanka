@@ -1,0 +1,164 @@
+{
+  "_comment": "Askable attributes. 'unknown' = what the ES ASSUMES when the user says 'I don't know' (conservative expert default) and the certainty of that assumption. 'skippable' = the user may tell the ES to IGNORE this attribute.",
+  "questions": [
+    {
+      "attr": "sector",
+      "text": "Which sector does the organisation belong to?",
+      "help": "Sector decides which Sri Lankan regulations apply (e.g. CBSL for banks, PDPA for personal data).",
+      "options": {
+        "banking_finance": "Bank / finance / insurance (CBSL-regulated)",
+        "government": "Government / public sector institution",
+        "healthcare": "Hospital / healthcare",
+        "telecom_ict": "Telecom / ICT service provider",
+        "education": "University / school / education",
+        "retail_sme": "Retail / SME / e-commerce",
+        "other": "Other"
+      },
+      "unknown": null,
+      "skippable": false
+    },
+    {
+      "attr": "system_type",
+      "text": "What kind of system are we assessing?",
+      "help": "Assess ONE system at a time, the way a doctor examines one complaint.",
+      "options": {
+        "public_web_app": "Public-facing web / mobile app (e.g. internet banking, e-services portal)",
+        "payment_switch": "Payment / interbank messaging (e.g. CEFTS, card switch, SWIFT gateway)",
+        "records_archive": "Long-term records archive (e.g. land deeds, medical or court records)",
+        "internal_db": "Internal database / ERP / HR system",
+        "vpn_email": "VPN / e-mail / remote access",
+        "pki_signing": "Digital signatures / PKI / code signing / e-ID",
+        "iot_embedded": "IoT / smart meters / embedded devices"
+      },
+      "unknown": null,
+      "skippable": false
+    },
+    {
+      "attr": "data_sensitivity",
+      "text": "How sensitive is the data handled by this system?",
+      "help": "High = NIC numbers, financial, medical or legal data, i.e. personal data under the PDPA. Medium = internal business data. Low = public information.",
+      "options": {
+        "high": "High (personal, financial, medical, legal)",
+        "medium": "Medium (internal business data)",
+        "low": "Low (mostly public information)"
+      },
+      "unknown": {"value": "high", "cf": 0.6, "reason": "Conservative default: assume sensitive data until shown otherwise."},
+      "skippable": false
+    },
+    {
+      "attr": "secrecy_years",
+      "text": "For how many years must this data stay confidential? (x in Mosca's theorem)",
+      "help": "Think of the retention period: bank records are often kept 10+ years, land deeds and medical records for decades.",
+      "options": {
+        "lt2": "Less than 2 years",
+        "2_10": "2 to 10 years",
+        "10_25": "10 to 25 years",
+        "gt25": "More than 25 years"
+      },
+      "unknown": {"value": "10_25", "cf": 0.5, "reason": "Typical retention period for regulated records in Sri Lanka is 10 years or more."},
+      "skippable": false
+    },
+    {
+      "attr": "internet_exposed",
+      "text": "Does the system's encrypted traffic cross the Internet or other untrusted networks?",
+      "help": "Traffic that crosses the Internet can be recorded today and decrypted later (harvest-now-decrypt-later).",
+      "options": {"yes": "Yes", "no": "No, internal network only"},
+      "unknown": {"value": "yes", "cf": 0.7, "reason": "Most modern systems have some Internet-facing component."},
+      "skippable": false
+    },
+    {
+      "attr": "public_key_algo",
+      "text": "Which public-key algorithm protects key exchange or signatures?",
+      "help": "Check the TLS certificate or the vendor documentation. RSA and ECC (ECDSA/ECDH) are both broken by Shor's algorithm.",
+      "options": {
+        "rsa_1024_or_less": "RSA-1024 or smaller",
+        "rsa_2048": "RSA-2048",
+        "rsa_3072_plus": "RSA-3072 / 4096",
+        "ecc": "Elliptic curve (ECDSA / ECDH / X25519)",
+        "dh_classic": "Classic Diffie-Hellman",
+        "pqc_hybrid": "Already post-quantum or hybrid (ML-KEM / ML-DSA)",
+        "none": "No public-key crypto (pre-shared symmetric keys only)"
+      },
+      "unknown": {"value": "rsa_2048", "cf": 0.6, "reason": "RSA-2048 is the most widely deployed default; assume it."},
+      "skippable": false
+    },
+    {
+      "attr": "symmetric_algo",
+      "text": "Which symmetric cipher encrypts the data?",
+      "help": "Grover's algorithm halves the effective key length, so AES-128 drops to about 64-bit security.",
+      "options": {
+        "aes_256": "AES-256",
+        "aes_128": "AES-128",
+        "des_3des": "DES / 3DES",
+        "none_other": "Other / not encrypted"
+      },
+      "unknown": {"value": "aes_128", "cf": 0.5, "reason": "AES-128 is a common library default."},
+      "skippable": true
+    },
+    {
+      "attr": "hash_algo",
+      "text": "Which hash function is used (e.g. in signatures or certificates)?",
+      "help": "SHA-1 and MD5 are already broken classically.",
+      "options": {
+        "sha2_384_plus": "SHA-384 / SHA-512 / SHA-3",
+        "sha256": "SHA-256",
+        "sha1_md5": "SHA-1 or MD5"
+      },
+      "unknown": {"value": "sha256", "cf": 0.5, "reason": "SHA-256 is the most common default today."},
+      "skippable": true
+    },
+    {
+      "attr": "long_lived_signatures",
+      "text": "Must digital signatures or certificates stay trustworthy for more than 10 years?",
+      "help": "Examples: signed land deeds, e-NIC credentials, court documents, firmware in field devices.",
+      "options": {"yes": "Yes", "no": "No"},
+      "unknown": {"value": "yes", "cf": 0.5, "reason": "Worst case: assume signatures must stay valid for a long time."},
+      "skippable": false
+    },
+    {
+      "attr": "migration_years",
+      "text": "Realistically, how long would it take to replace the cryptography in this system? (y in Mosca's theorem)",
+      "help": "Include procurement, vendor upgrades, testing and roll-out.",
+      "options": {
+        "lt1": "Less than 1 year",
+        "1_3": "1 to 3 years",
+        "3_5": "3 to 5 years",
+        "gt5": "More than 5 years"
+      },
+      "unknown": {"value": "3_5", "cf": 0.6, "reason": "Experience: large-organisation crypto migrations take several years."},
+      "skippable": false
+    },
+    {
+      "attr": "vendor_controlled",
+      "text": "Is the cryptography controlled by a third-party vendor (e.g. a core-banking or HIS vendor)?",
+      "help": "If the vendor controls the crypto, you cannot change it on your own timeline.",
+      "options": {"yes": "Yes, fully", "partly": "Partly", "no": "No, in-house"},
+      "unknown": {"value": "yes", "cf": 0.6, "reason": "Most Sri Lankan institutions run vendor-supplied core systems."},
+      "skippable": true
+    },
+    {
+      "attr": "crypto_inventory",
+      "text": "Does the organisation keep an inventory of where and which cryptography is used?",
+      "help": "A cryptographic inventory (CBOM) is the first step in every PQC migration guide.",
+      "options": {"yes": "Yes, complete", "partial": "Partial", "no": "No"},
+      "unknown": {"value": "no", "cf": 0.8, "reason": "Heuristic: if nobody knows, there is effectively no inventory."},
+      "skippable": false
+    },
+    {
+      "attr": "crypto_agility",
+      "text": "Can algorithms be changed by configuration, without rewriting code or replacing hardware?",
+      "help": "Crypto-agility makes migration fast and cheap.",
+      "options": {"yes": "Yes", "no": "No"},
+      "unknown": {"value": "no", "cf": 0.7, "reason": "Legacy systems usually hard-code algorithms."},
+      "skippable": true
+    },
+    {
+      "attr": "budget",
+      "text": "What budget is realistically available for security upgrades this year?",
+      "help": "Used only to rank migration strategies (alternative solutions).",
+      "options": {"low": "Low", "medium": "Medium", "high": "High"},
+      "unknown": {"value": "medium", "cf": 0.5, "reason": "Neutral assumption."},
+      "skippable": true
+    }
+  ]
+}
